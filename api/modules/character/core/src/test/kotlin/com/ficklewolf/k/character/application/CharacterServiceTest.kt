@@ -8,6 +8,7 @@ import com.ficklewolf.k.item.api.ConsumeResult
 import com.ficklewolf.k.item.api.ItemApi
 import com.ficklewolf.k.shared.kernel.Attribute
 import com.ficklewolf.k.shared.kernel.CharacterId
+import com.ficklewolf.k.shared.kernel.ItemId
 import com.ficklewolf.k.shared.kernel.PlayerId
 import com.ficklewolf.k.shared.kernel.Stats
 import com.ficklewolf.k.shared.kernel.TransactionRunner
@@ -85,6 +86,12 @@ class CharacterServiceTest {
                 consumed += counts
                 return ConsumeResult.Consumed
             }
+
+            override fun acquire(
+                playerId: PlayerId,
+                itemId: ItemId,
+                count: Int,
+            ): Unit = error("使わない")
 
             override fun acquireStarter(playerId: PlayerId) = error("使わない")
         }

@@ -12,6 +12,7 @@ import com.ficklewolf.k.player.api.PlayerApi
 import com.ficklewolf.k.player.api.PlayerSummary
 import com.ficklewolf.k.shared.kernel.Attribute
 import com.ficklewolf.k.shared.kernel.CharacterId
+import com.ficklewolf.k.shared.kernel.ItemId
 import com.ficklewolf.k.shared.kernel.PlayerId
 import com.ficklewolf.k.shared.kernel.Stats
 import com.ficklewolf.k.shared.kernel.TransactionRunner
@@ -73,6 +74,12 @@ class AuthServiceTest {
                 attribute: Attribute,
                 counts: Stats,
             ): ConsumeResult = error("使わない")
+
+            override fun acquire(
+                playerId: PlayerId,
+                itemId: ItemId,
+                count: Int,
+            ): Unit = error("使わない")
 
             override fun acquireStarter(playerId: PlayerId) {
                 starterGranted += playerId

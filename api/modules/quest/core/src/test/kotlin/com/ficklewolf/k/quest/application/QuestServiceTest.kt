@@ -1,5 +1,9 @@
 package com.ficklewolf.k.quest.application
 
+import com.ficklewolf.k.character.api.AcquireCharacterResult
+import com.ficklewolf.k.character.api.CharacterApi
+import com.ficklewolf.k.item.api.ConsumeResult
+import com.ficklewolf.k.item.api.ItemApi
 import com.ficklewolf.k.player.api.CreatePlayerResult
 import com.ficklewolf.k.player.api.PlayerApi
 import com.ficklewolf.k.player.api.PlayerSummary
@@ -7,10 +11,12 @@ import com.ficklewolf.k.quest.domain.Quest
 import com.ficklewolf.k.quest.domain.QuestClear
 import com.ficklewolf.k.quest.domain.QuestConfig
 import com.ficklewolf.k.quest.domain.QuestKind
+import com.ficklewolf.k.quest.domain.QuestReward
 import com.ficklewolf.k.quest.domain.QuestStage
 import com.ficklewolf.k.shared.kernel.Attribute
 import com.ficklewolf.k.shared.kernel.CharacterId
 import com.ficklewolf.k.shared.kernel.EnemyAction
+import com.ficklewolf.k.shared.kernel.ItemId
 import com.ficklewolf.k.shared.kernel.PlayerId
 import com.ficklewolf.k.shared.kernel.QuestId
 import com.ficklewolf.k.shared.kernel.Stats
@@ -22,6 +28,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -54,6 +61,67 @@ class QuestServiceTest {
             private fun summary(): PlayerSummary = PlayerSummary(player, "ゲスト", level, fuda, CharacterId("zero"))
         }
 
+    private val recruited = mutableListOf<CharacterId>()
+
+    /** 仲間になったキャラを覚えておく（被りの扱いは character の仕事なので、ここでは見ない） */
+    private val characterApi =
+        object : CharacterApi {
+            override fun owns(
+                playerId: PlayerId,
+                characterId: CharacterId,
+            ): Boolean = error("使わない")
+
+            override fun acquire(
+                playerId: PlayerId,
+                characterId: CharacterId,
+            ): AcquireCharacterResult {
+                recruited += characterId
+                return AcquireCharacterResult.CharacterNotFound
+            }
+
+            override fun getStarterId(): CharacterId = error("使わない")
+        }
+
+    private val dropped = mutableListOf<Pair<ItemId, Int>>()
+
+    /** もらったアイテムと個数を覚えておく */
+    private val itemApi =
+        object : ItemApi {
+            override fun consume(
+                playerId: PlayerId,
+                attribute: Attribute,
+                counts: Stats,
+            ): ConsumeResult = error("使わない")
+
+            override fun acquire(
+                playerId: PlayerId,
+                itemId: ItemId,
+                count: Int,
+            ) {
+                dropped += itemId to count
+            }
+
+            override fun acquireStarter(playerId: PlayerId) = error("使わない")
+        }
+
+    /** 仲間の判定に使う値（0.2 以上なら 2 回目のクリアでは仲間にならない） */
+    private var nextDouble = 0.0
+
+    /** アイテムの個数 */
+    private var nextInt = 2
+
+    private val random =
+        object : Random() {
+            override fun nextBits(bitCount: Int): Int = error("使わない")
+
+            override fun nextDouble(): Double = nextDouble
+
+            override fun nextInt(
+                from: Int,
+                until: Int,
+            ): Int = nextInt
+        }
+
     private var todayWeatherId = WeatherId("cloudy")
 
     private val weatherApi =
@@ -66,11 +134,16 @@ class QuestServiceTest {
     private val masters =
         listOf(
             quest("main-c", 3, QuestKind.Main),
-            quest("main-a", 1, QuestKind.Main),
+            quest("main-a", 1, QuestKind.Main, QuestReward(recruit = CharacterId("a"), drop = null)),
             quest("event-w", 1, QuestKind.Event),
             quest("weather-sunny", 1, QuestKind.Weather(WeatherId("sunny"))),
             quest("main-b", 2, QuestKind.Main),
-            quest("weather-cloudy", 2, QuestKind.Weather(WeatherId("cloudy"))),
+            quest(
+                "weather-cloudy",
+                2,
+                QuestKind.Weather(WeatherId("cloudy")),
+                QuestReward(recruit = null, drop = ItemId("moon-attack")),
+            ),
         )
 
     private val questRepository =
@@ -121,12 +194,15 @@ class QuestServiceTest {
     private val service =
         questService(
             playerApi,
+            characterApi,
+            itemApi,
             weatherApi,
             questRepository,
             questClearRepository,
             questConfigRepository,
             transaction,
             clock,
+            random,
         )
 
     @Test
@@ -254,10 +330,55 @@ class QuestServiceTest {
         assertTrue(questClearRepository.listByPlayerId(player).isEmpty())
     }
 
+    @Test
+    fun `初めてクリアすると、そのクエストのキャラが仲間になる`() {
+        service.clearQuest(player, QuestId("main-a"))
+
+        assertEquals(listOf(CharacterId("a")), recruited)
+    }
+
+    @Test
+    fun `2 回目のクリアは、当たりを引いたときだけ仲間になる`() {
+        service.clearQuest(player, QuestId("main-a"))
+        nextDouble = 0.2
+
+        service.clearQuest(player, QuestId("main-a"))
+        nextDouble = 0.1
+        service.clearQuest(player, QuestId("main-a"))
+
+        assertEquals(listOf(CharacterId("a"), CharacterId("a")), recruited)
+    }
+
+    @Test
+    fun `お天気クエストをクリアすると、引いた個数だけアイテムをもらう`() {
+        service.clearQuest(player, QuestId("weather-cloudy"))
+
+        assertEquals(listOf(ItemId("moon-attack") to 2), dropped)
+        assertTrue(recruited.isEmpty())
+    }
+
+    @Test
+    fun `アイテムが 0 個に決まったら、アイテムをもらわない`() {
+        nextInt = 0
+
+        service.clearQuest(player, QuestId("weather-cloudy"))
+
+        assertTrue(dropped.isEmpty())
+    }
+
+    @Test
+    fun `報酬のないクエストをクリアしても、仲間もアイテムも増えない`() {
+        service.clearQuest(player, QuestId("event-w"))
+
+        assertTrue(recruited.isEmpty())
+        assertTrue(dropped.isEmpty())
+    }
+
     private fun quest(
         id: String,
         order: Int,
         kind: QuestKind,
+        rewards: QuestReward = QuestReward(recruit = null, drop = null),
     ): Quest =
         Quest(
             id = QuestId(id),
@@ -265,5 +386,6 @@ class QuestServiceTest {
             order = order,
             kind = kind,
             stages = listOf(QuestStage("characters/$id/main", Attribute.YANG, listOf(EnemyAction.DEATHBLOW), 1)),
+            rewards = rewards,
         )
 }

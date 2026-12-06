@@ -3,9 +3,12 @@ package com.ficklewolf.k.quest.adapter.persistence
 import com.ficklewolf.k.quest.application.QuestRepository
 import com.ficklewolf.k.quest.domain.Quest
 import com.ficklewolf.k.quest.domain.QuestKind
+import com.ficklewolf.k.quest.domain.QuestReward
 import com.ficklewolf.k.quest.domain.QuestStage
 import com.ficklewolf.k.shared.kernel.Attribute
+import com.ficklewolf.k.shared.kernel.CharacterId
 import com.ficklewolf.k.shared.kernel.EnemyAction
+import com.ficklewolf.k.shared.kernel.ItemId
 import com.ficklewolf.k.shared.kernel.QuestId
 import com.ficklewolf.k.shared.kernel.WeatherId
 import org.springframework.core.io.ClassPathResource
@@ -53,11 +56,15 @@ private fun JsonNode.toQuest(): Quest {
                 revealCount = stage.required("revealCount").intValue(),
             )
         }
+    val rewards = required("rewards")
+    val recruit = rewards.required("recruit").takeUnless { it.isNull }?.let { CharacterId(it.stringValue()) }
+    val drop = rewards.required("drop").takeUnless { it.isNull }?.let { ItemId(it.stringValue()) }
     return Quest(
         id = QuestId(required("id").stringValue()),
         kind = kind,
         name = required("name").stringValue(),
         order = required("order").intValue(),
         stages = stages,
+        rewards = QuestReward(recruit = recruit, drop = drop),
     )
 }
