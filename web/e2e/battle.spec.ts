@@ -26,6 +26,8 @@ test.describe("バトル", () => {
     await page.getByRole("button", { name: "バフ" }).click();
     await page.screenshot({ path: `${SCREENSHOT_DIR}/14-battle-buff.png` });
     await page.getByRole("button", { name: "攻撃バフ" }).click();
+    await expect(page.locator('[class*="fxArrow"]')).toBeVisible({ timeout: PLAYBACK_TIMEOUT });
+    await page.screenshot({ path: `${SCREENSHOT_DIR}/20-battle-fx-arrow.png` });
     await expect(page.getByText("3ターン目の攻撃を選択してください。")).toBeVisible({ timeout: PLAYBACK_TIMEOUT });
 
     await page.getByRole("button", { name: "menu" }).click();

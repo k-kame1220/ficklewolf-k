@@ -1,6 +1,7 @@
 import { createContext, use } from "react";
 import { createStore, useStore } from "zustand";
 
+import type { Attribute } from "@/domain/attribute/attribute";
 import type {
   BattleEventModel,
   BattleModel,
@@ -10,8 +11,10 @@ import type {
   SpecialAction
 } from "@/domain/battle/battle";
 
+import { effectOf } from "./effects";
 import { BATTLE_MESSAGES, eventMessage, promptMessage, specialActionPrompt } from "./messages";
 
+import type { BattleEffectPlan } from "./effects";
 import type { StoreApi } from "zustand";
 
 /** 画面の進み具合。`sending`: api の返事待ち / `playing`: イベントを演出中 / `idle`: 入力を待っている */
@@ -52,6 +55,10 @@ export type BattleStoreState = {
   readonly enemyHp: number;
   /** 画面に出している敵の名前（連戦で入れ替わるまでは前の敵） */
   readonly enemyName: string;
+  /** 画面に出している敵の属性（属性変化・連戦の入れ替わりを演出するまでは前の属性。BGM もこれに合わせる） */
+  readonly enemyAttribute: Attribute;
+  /** 今演出しているイベントの見せ方。`id` はイベントごとに増える番号（同じ見せ方が続いても演出をやり直すため）。演出が終われば null */
+  readonly effect: { readonly plan: BattleEffectPlan; readonly id: number } | null;
   /** メッセージの行 */
   readonly message: string;
   /** まだ演出していないイベント */
@@ -94,6 +101,8 @@ export const createBattleStore = (initial: BattleModel) =>
     playerHp: initial.player.hp,
     enemyHp: initial.enemy.hp,
     enemyName: initial.enemy.name,
+    enemyAttribute: initial.enemy.attribute,
+    effect: null,
     message: waitingMessage(initial),
     queue: [],
     reward: null,
@@ -103,28 +112,60 @@ export const createBattleStore = (initial: BattleModel) =>
       set({ uiPhase: "sending" });
     },
     receiveStep: step => {
-      set({ battle: step.battle, queue: step.events, reward: step.reward, uiPhase: "playing", tactic: null });
+      set({
+        battle: step.battle,
+        queue: step.events,
+        reward: step.reward,
+        uiPhase: "playing",
+        tactic: null,
+        effect: null
+      });
     },
     receiveBattle: battle => {
-      set({ battle, playerHp: battle.player.hp, enemyHp: battle.enemy.hp, queue: [], uiPhase: "idle", tactic: null });
+      set({
+        battle,
+        playerHp: battle.player.hp,
+        enemyHp: battle.enemy.hp,
+        enemyAttribute: battle.enemy.attribute,
+        queue: [],
+        uiPhase: "idle",
+        tactic: null,
+        effect: null
+      });
     },
     playNext: () => {
-      const { battle, queue, enemyName } = get();
+      const { battle, queue, enemyName, effect: previous } = get();
       const [event, ...rest] = queue;
       if (event === undefined) {
-        set({ uiPhase: "idle", message: battle.phase === "finished" ? get().message : promptMessage(battle) });
+        set({
+          uiPhase: "idle",
+          effect: null,
+          message: battle.phase === "finished" ? get().message : promptMessage(battle)
+        });
         return;
       }
       const message = eventMessage(event, enemyName, battle.player.name);
+      const effect = { plan: effectOf(event), id: (previous?.id ?? 0) + 1 };
       if (event.type === "playerAction" || event.type === "enemyAction") {
-        set({ queue: rest, message, playerHp: event.playerHp, enemyHp: event.enemyHp });
+        const enemyAttribute =
+          event.type === "enemyAction" && event.action === "changeAttribute"
+            ? battle.enemy.attribute
+            : get().enemyAttribute;
+        set({ queue: rest, message, effect, enemyAttribute, playerHp: event.playerHp, enemyHp: event.enemyHp });
         return;
       }
       if (event.type === "stageCleared") {
-        set({ queue: rest, message, enemyName: battle.enemy.name, enemyHp: battle.enemy.hp });
+        set({
+          queue: rest,
+          message,
+          effect,
+          enemyName: battle.enemy.name,
+          enemyAttribute: battle.enemy.attribute,
+          enemyHp: battle.enemy.hp
+        });
         return;
       }
-      set({ queue: rest, message });
+      set({ queue: rest, message, effect });
     },
     replaceBattle: battle => {
       set({
@@ -132,6 +173,8 @@ export const createBattleStore = (initial: BattleModel) =>
         playerHp: battle.player.hp,
         enemyHp: battle.enemy.hp,
         enemyName: battle.enemy.name,
+        enemyAttribute: battle.enemy.attribute,
+        effect: null,
         message: waitingMessage(battle),
         queue: [],
         uiPhase: "idle",

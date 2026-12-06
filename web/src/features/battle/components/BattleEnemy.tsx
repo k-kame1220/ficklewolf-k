@@ -1,6 +1,7 @@
 import { remoteAssetUrl } from "@/shared/assets/remoteAsset";
 
 import { useBattleActions } from "../hooks/useBattleActions";
+import { useShake } from "../hooks/useShake";
 import { BATTLE_MESSAGES } from "../messages";
 import { useBattleStore } from "../store";
 
@@ -18,6 +19,7 @@ const BattleEnemy = () => {
   const uiPhase = useBattleStore(state => state.uiPhase);
   const tactic = useBattleStore(state => state.tactic);
   const { reveal } = useBattleActions();
+  const imageRef = useShake<HTMLImageElement>("enemy");
   const imageUrl = remoteAssetUrl(imageKey);
   const canReveal = uiPhase === "idle" && phase === "command" && tactic === null && revealRemaining > 0;
 
@@ -39,7 +41,7 @@ const BattleEnemy = () => {
       >
         {revealRemaining}
       </button>
-      {imageUrl !== null && <img className={styles.enemyImage} src={imageUrl} alt={enemyName} />}
+      {imageUrl !== null && <img ref={imageRef} className={styles.enemyImage} src={imageUrl} alt={enemyName} />}
       {panel}
     </section>
   );
