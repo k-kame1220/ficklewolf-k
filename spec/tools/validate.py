@@ -58,11 +58,11 @@ def main() -> int:
         recruit = q["rewards"]["recruit"]
         if recruit is not None and recruit not in character_ids:
             errors.append(f"quests/{q['id']}: recruit '{recruit}' のキャラがいません")
-        drop = q["rewards"]["dropItemId"]
+        drop = q["rewards"]["drop"]
         if drop is not None and drop not in items_by_id:
-            errors.append(f"quests/{q['id']}: dropItemId '{drop}' が items.json にありません")
+            errors.append(f"quests/{q['id']}: drop '{drop}' が items.json にありません")
         if q["kind"] != "weather" and drop is not None:
-            errors.append(f"quests/{q['id']}: dropItemId はお天気クエストだけに書けます")
+            errors.append(f"quests/{q['id']}: drop はお天気クエストだけに書けます")
         for i, stage in enumerate(q["stages"]):
             if stage["battle"]["turns"][-1] != LAST_TURN_ACTION:
                 errors.append(f"quests/{q['id']}: stages[{i}] の最後の行動が {LAST_TURN_ACTION} ではありません")
@@ -79,9 +79,9 @@ def main() -> int:
             continue
         bonus_stats = [stat for stat, value in weather["bonus"].items() if value != 0]
         expected = items_by_attribute_stat.get((weather["attribute"], bonus_stats[0])) if len(bonus_stats) == 1 else None
-        if q["rewards"]["dropItemId"] != expected:
+        if q["rewards"]["drop"] != expected:
             errors.append(
-                f"quests/{q['id']}: dropItemId は {json.dumps(expected)}"
+                f"quests/{q['id']}: drop は {json.dumps(expected)}"
                 "（天気の属性 × ボーナスの付くステータス。ボーナスが無い天気は null）にしてください"
             )
     quests_per_weather = Counter(q.get("weatherId") for q in master["quests"] if q["kind"] == "weather")

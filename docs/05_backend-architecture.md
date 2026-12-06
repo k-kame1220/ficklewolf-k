@@ -1,6 +1,6 @@
 # バックエンド設計（モジュラーモノリスとレイヤー構成）
 
-> 版: v1.4（2026-11-19、core の中の依存の向きを Konsist のテストで守る）/ 対象: `api/`。バックエンドはオーナーが書く。この文書はオーナーと AI の相談で決めたことの記録。
+> 版: v1.5（2026-12-06、クエストの落ちるアイテムのキーを `rewards.drop` にする）/ 対象: `api/`。バックエンドはオーナーが書く。この文書はオーナーと AI の相談で決めたことの記録。
 > 前提: [00_project-context.md](00_project-context.md)（Kotlin + Spring Boot は必須）、[02_requirements.md](02_requirements.md) §6（API 一覧）
 
 ---
@@ -322,7 +322,7 @@ D-8（docs/02）でマスタをまとめて配信するのをやめ、マスタ�
 ### quest（クエストの一覧・クリアの記録・報酬）
 - **報酬は quest が持つ。** battle は勝ったら `QuestApi` にクリアを知らせるだけで、quest が `quests.json` の `rewards` と `settings.json` の `rewards` から報酬を決め、Lv・お札は `PlayerApi`、仲間・被りは `CharacterApi`、アイテムは `ItemApi` に頼む。結果は `Reward`（OpenAPI）の形で battle に返す。
 - **クリアの記録**は、プレイヤー × クエストごとに回数と初めてクリアした日時（DB では `quest_clear`）。初クリアかどうか（Lv+1・仲間になる確率）と一覧の `isCleared` に使う。
-- お天気クエストは、`quests.json` の `weatherId` が今日の天気の ID と同じもの（天気とクエストは 1 対 1）。Lv1 から、何回でも挑戦できる。落ちるアイテムは `quests.json` の `rewards.dropItemId`、個数は `settings.json` の `weatherItemDropMin`〜`Max`（0〜3）。乱数は外から渡す（weather と同じ）。
+- お天気クエストは、`quests.json` の `weatherId` が今日の天気の ID と同じもの（天気とクエストは 1 対 1）。Lv1 から、何回でも挑戦できる。落ちるアイテムは `quests.json` の `rewards.drop`、個数は `settings.json` の `weatherItemDropMin`〜`Max`（0〜3）。乱数は外から渡す（weather と同じ）。
 - 被りは、上限（`characters.json` の `duplicateBonusMax`）に達していないステータスから 1 つを選ぶ（character の仕事。全部上限なら何も起きない）。
 
 ---
@@ -379,8 +379,9 @@ com.ficklewolf.k.<モジュール>.adapter.web / .adapter.persistence
 | 2026-10-11 | コントローラの名前は OpenAPI から決める: メソッド名は `operationId`、リクエスト・レスポンスの型はスキーマ名（`〜Request` 以外は `Response` を付ける）、URL はクラスに分けずメソッドに全部書く、クラス名はモジュールの名前 + `Controller`、戻り値は 1 種類なら型を書く（§5「コントローラ」） |
 | 2026-10-11 | weather: 天気は日本時間の日付ごとに 1 つ。その日の最初の問い合わせで重み付き抽選して保存する（定期実行はしない）。`GET /weather/today` は日付・ID・名前・属性を返し、ログインが要る（§7「weather」） |
 | 2026-10-12 | item と強化: `GET /me/items` は 1 個以上のものだけ。強化は `POST /me/characters/{id}/enhance`（ステータスごとの個数。全部使えるときだけ使い、だめなら何も使わずに断る）で、強化したあとのキャラだけを返す。キャラのステータスは api が内訳（基礎・アイテム・被り・天気・合計）まで計算して `/me/characters` で返す。ゲスト作成で `starterItems`（月の酒を 3 個ずつ）を持たせる |
-| 2026-11-01 | quest: 報酬は quest が持ち、battle は `QuestApi` でクリアを知らせる。クリアの記録は回数と初クリアの日時。天気とお天気クエストのつながりは `quests.json` の `weatherId` に持ち、`weathers.json` の `questId` は消した（weather がクエストを知らないように。quest → weather の一方向）。落ちるアイテムは `rewards.dropItemId`（天気の属性 × ボーナスの付くステータス。スピードの天気は `null`）、個数は 0〜3。Lv1 から何回でも |
+| 2026-11-01 | quest: 報酬は quest が持ち、battle は `QuestApi` でクリアを知らせる。クリアの記録は回数と初クリアの日時。天気とお天気クエストのつながりは `quests.json` の `weatherId` に持ち、`weathers.json` の `questId` は消した（weather がクエストを知らないように。quest → weather の一方向）。落ちるアイテムは `rewards.drop`（天気の属性 × ボーナスの付くステータス。スピードの天気は `null`）、個数は 0〜3。Lv1 から何回でも |
 | 2026-11-19 | core の中の依存の向き（`application` → `domain`、自分の `api` は `Default〇〇Api` だけ、Spring に依存しない）を Konsist のテストで守る（`api/architecture`）。前は「Gradle の依存で足りるので、必要になったら入れる」として見送っていたが、core の中のパッケージの向きは Gradle では止められないと指摘を受けて入れた（§4） |
+| 2026-12-06 | `quests.json` の落ちるアイテムのキーを `rewards.dropItemId` から `rewards.drop` に変えた。`recruit`（仲間になるキャラの ID）と同じく「もらえるもの」を名前にし、ID の種類は型で表す（Kotlin では `recruit: CharacterId?` / `drop: ItemId?`） |
 
 ### 不採用にした案
 - **外側（presentation・infrastructure）を全モジュールで共通にする**: Gradle のモジュールは少なく済むが、外側では境界をコンパイラで守れない（特に DB で他モジュールのテーブルを触れてしまう）。モジュール数はほぼ変わらないので、境界を守れる core + adapter にした。
