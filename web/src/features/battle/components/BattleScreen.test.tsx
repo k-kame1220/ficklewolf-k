@@ -8,6 +8,7 @@ import { startQuest } from "@/api/battle/battle.mutate";
 import { API_BASE_URL } from "@/api/core/config";
 import type { components } from "@/api/generated/schema";
 import { server } from "@/api/mocks/node";
+import { playBgm, playSe } from "@/shared/sound/sound";
 import { renderWithQueryClient } from "@/test/render";
 
 import BattleScreen from "./BattleScreen";
@@ -19,9 +20,9 @@ const LONG_TEST = { timeout: 15_000 };
 const renderStartedBattle = async (onExit = vi.fn()) => {
   await createGuest({ name: "ゲスト" });
   const battle = await startQuest("main-a");
-  renderWithQueryClient(<BattleScreen onExit={onExit} />);
+  const view = renderWithQueryClient(<BattleScreen onExit={onExit} />);
   await screen.findByText("せんとうをはじめてください");
-  return { battle, onExit };
+  return { battle, onExit, view };
 };
 
 const problem = (status: number, body: Record<string, string>) =>
@@ -57,6 +58,16 @@ describe("BattleScreen", () => {
     expect(await screen.findByText("2ターン目の攻撃を選択してください。", {}, PLAYBACK_TIMEOUT)).toBeInTheDocument();
     expect(screen.getByText("2ターン目")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "攻撃" })).toBeEnabled();
+    expect(vi.mocked(playSe)).toHaveBeenCalledWith("attack");
+    expect(vi.mocked(playSe)).toHaveBeenCalledWith("defend");
+  });
+
+  it("敵の属性の BGM を流し、画面を閉じたら止める", async () => {
+    const { view } = await renderStartedBattle();
+
+    expect(vi.mocked(playBgm)).toHaveBeenCalledWith(expect.stringMatching(/^bgm\/battle\//u));
+    view.unmount();
+    expect(vi.mocked(playBgm)).toHaveBeenLastCalledWith(null);
   });
 
   it("バフを押すと攻撃バフ・防御バフを選べ、攻撃バフで攻撃力が上がる", LONG_TEST, async () => {
@@ -84,6 +95,7 @@ describe("BattleScreen", () => {
 
     expect(await screen.findByText("もうチェックできません。")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "攻撃" })).toBeEnabled();
+    expect(vi.mocked(playSe)).toHaveBeenCalledWith("fail");
   });
 
   it("STALE_SEQUENCE なら状態を取り直す", async () => {

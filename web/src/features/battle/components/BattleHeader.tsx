@@ -17,6 +17,7 @@ const BattleHeader = (props: BattleHeaderProps) => {
   const enemyName = useBattleStore(state => state.enemyName);
   const enemyHp = useBattleStore(state => state.enemyHp);
   const enemy = useBattleStore(state => state.battle.enemy);
+  const enemyAttribute = useBattleStore(state => state.enemyAttribute);
   const turn = useBattleStore(state => state.battle.turn);
   const stage = useBattleStore(state => state.battle.stage);
   const stageCount = useBattleStore(state => state.battle.stageCount);
@@ -27,7 +28,7 @@ const BattleHeader = (props: BattleHeaderProps) => {
         {BATTLE_MESSAGES.menu}
       </button>
       <p className={styles.enemyName}>
-        <span className={styles.attribute}>{ATTRIBUTE_NAMES[enemy.attribute]}</span>
+        <span className={styles.attribute}>{ATTRIBUTE_NAMES[enemyAttribute]}</span>
         <span>{enemyName}</span>
         {stageCount > 1 && <span className={styles.stage}>{`${String(stage)}/${String(stageCount)}`}</span>}
       </p>

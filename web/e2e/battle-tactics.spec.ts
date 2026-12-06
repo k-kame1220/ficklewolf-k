@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 const SCREENSHOT_DIR = "screenshots";
 const PLAYBACK_TIMEOUT = 8000;
+/** 時計のコマが進むまで待つ */
+const CLOCK_SETTLE_MS = 600;
 
 test.describe("バトルのチェック・リターン・みえーるみえーる", () => {
   test("みえーるみえーる → チェック → リターン", async ({ page }) => {
@@ -32,6 +34,9 @@ test.describe("バトルのチェック・リターン・みえーるみえー�
     await expect(page.getByText("どこにリターンしますか。")).toBeVisible();
     await page.screenshot({ path: `${SCREENSHOT_DIR}/19-battle-rewind.png` });
     await page.getByRole("group", { name: "リターンする先" }).getByRole("button", { name: "2ターン目" }).click();
+    await expect(page.locator('[class*="fxRewindClock"]')).toBeVisible({ timeout: PLAYBACK_TIMEOUT });
+    await page.waitForTimeout(CLOCK_SETTLE_MS);
+    await page.screenshot({ path: `${SCREENSHOT_DIR}/21-battle-fx-rewind.png` });
     await expect(page.getByText("リターンしました。")).toBeVisible({ timeout: PLAYBACK_TIMEOUT });
     await expect(page.getByText("2ターン目の攻撃を選択してください。")).toBeVisible({ timeout: PLAYBACK_TIMEOUT });
   });

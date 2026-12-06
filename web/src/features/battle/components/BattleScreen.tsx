@@ -6,12 +6,15 @@ import { useCurrentBattle } from "@/api/battle/battle.query";
 import { ApiError } from "@/api/core/apiError";
 import Button from "@/shared/ui/Button";
 
+import { useBattleSound } from "../hooks/useBattleSound";
 import { useEventPlayer } from "../hooks/useEventPlayer";
+import { useShake } from "../hooks/useShake";
 import { BATTLE_MESSAGES } from "../messages";
 import { useBattleStore } from "../store";
 
 import styles from "./Battle.module.css";
 import BattleCommands from "./BattleCommands";
+import BattleEffects from "./BattleEffects";
 import BattleEnemy from "./BattleEnemy";
 import BattleHeader from "./BattleHeader";
 import BattleMenu from "./BattleMenu";
@@ -33,12 +36,14 @@ const BattleView = (props: BattleScreenProps) => {
   const phase = useBattleStore(state => state.battle.phase);
   const uiPhase = useBattleStore(state => state.uiPhase);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const screenRef = useShake<HTMLDivElement>("screen");
   useEventPlayer();
+  useBattleSound();
 
   if (phase === "finished" && uiPhase === "idle") return <BattleResult onExit={onExit} />;
 
   return (
-    <div className={styles.root}>
+    <div ref={screenRef} className={styles.root}>
       <BattleHeader
         onOpenMenu={() => {
           setIsMenuOpen(true);
@@ -48,6 +53,7 @@ const BattleView = (props: BattleScreenProps) => {
       <BattleMessage />
       <BattlePlayer />
       <BattleCommands />
+      <BattleEffects />
       {isMenuOpen && (
         <BattleMenu
           onClose={() => {

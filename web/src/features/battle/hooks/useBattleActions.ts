@@ -9,6 +9,7 @@ import {
 import { freshCurrentBattleQueryOptions } from "@/api/battle/battle.query";
 import { ApiError } from "@/api/core/apiError";
 import type { BattleCommand } from "@/domain/battle/battle";
+import { playSe } from "@/shared/sound/sound";
 
 import { BATTLE_MESSAGES, REJECT_MESSAGES } from "../messages";
 import { useBattleStore } from "../store";
@@ -36,6 +37,7 @@ export const useBattleActions = () => {
       return;
     }
     if (error instanceof ApiError && error.reason !== null) {
+      playSe("fail");
       showMessage(REJECT_MESSAGES[error.reason]);
       return;
     }

@@ -123,7 +123,7 @@ def to_mp3(source: Path, bitrate: str) -> bytes:
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp) / "out.mp3"
         subprocess.run(
-            ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-map_metadata", "-1", "-fflags", "+bitexact",
+            ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vn", "-map_metadata", "-1", "-fflags", "+bitexact",
              "-flags:a", "+bitexact", "-codec:a", "libmp3lame", "-b:a", bitrate, str(output)],
             check=True,
         )

@@ -1,6 +1,6 @@
 # フロントエンド設計（レイヤー構成とコーディングルール）
 
-> 版: v0.6（2026-10-10、D-8: web はバトルを計算せず、マスタをまとめて読まない）/ 前提: [02_requirements.md](02_requirements.md) §4・§9（D-1: ルールは別々に実装、D-2: React + TS + Capacitor）
+> 版: v0.7（2026-12-06、バトルの演出と音）/ 前提: [02_requirements.md](02_requirements.md) §4・§9（D-1: ルールは別々に実装、D-2: React + TS + Capacitor）
 > 対象: `web/`。フロントは AI が実装する。このルールは AI が守るものであり、オーナーのレビューの基準にもなる。
 
 ---
@@ -148,6 +148,11 @@ features/battle/
 - **先のターンの敵の行動は手元に無い。** みえーるみえーる・必殺技を押したときに api から取る（`docs/02` D-8）。
 - `STALE_SEQUENCE` が返ったら（送り直しなど）、`GET /quest-sessions/current` で状態を取り直す。アプリを開き直したときも、進行中のバトルがあれば続きから再開する。
 - 演出の長さや間の取り方は features 側で決める。
+- **演出の組み立て**: `effects.ts` の `effectOf(event)` が、1 つのイベントを「見た目（揺れ・矢印・カットイン・暗転）・SE・待つ時間」にする（純粋な関数。テストしやすい）。ストアは再生中のイベントの演出を `effect` に持ち、次のことはそれを見て動く。
+  - `useEventPlayer`: `effect.durationMs` だけ待ってから次のイベントへ進む。
+  - `useBattleSound`: SE を鳴らす。BGM は敵の属性（陽・音・月）で切り替え、画面を出るときに止める。
+  - `useShake`: 敵の絵（自分の攻撃）か画面全体（敵の攻撃）を Motion で揺らす。`prefers-reduced-motion` のときは揺らさない。
+  - `BattleEffects`: 矢印・暗転は Motion、カットイン（リターンの時計・必殺技の目・しびれ）は横に並んだ画像を CSS の `steps()` で送る。
 
 ### 3.4 pages/ — 画面
 - ルートごとに 1 ファイル（`QuestListPage.tsx` など）。features の部品を並べ、画面遷移を行うだけ。
@@ -158,7 +163,7 @@ features/battle/
 ```
 shared/
 ├── ui/        Button, Modal, Tabs, Gauge, Dialog…（見た目だけ。ゲームの知識なし）
-├── sound/     Howler のラッパー（BGM の切り替え・SE・音量・iOS の自動再生制限への対応）
+├── sound/     Howler のラッパー（BGM の切り替え・SE・音量・iOS の自動再生制限への対応）。SE は同梱（`shared/assets/sounds/`）、BGM は取得素材（`bgm/…`）。BGM はフェードで切り替える
 ├── assets/    素材のキーから URL を組み立てる・先読み（同梱素材のマニフェストと取得素材の基点 URL。`docs/02` §10）
 ├── storage/   端末保存の抽象化（Web は localStorage、アプリは Capacitor Preferences）
 ├── styles/    デザイントークン（色・余白・文字サイズ・アニメ時間）
@@ -349,6 +354,7 @@ export default BattleStoreProvider;
 | 画面の通し | Playwright（`web/e2e/`。`pnpm e2e`。ポートは `E2E_PORT` で変えられる。既定は 4100） | ログイン → クエスト → 勝利 → 報酬、の主な流れを数本。スマホの幅（390px）で動かし、スクリーンショットを `web/screenshots/`（git の対象外）に撮る |
 - テストファイルは対象の隣に `*.test.ts(x)` で置く。テストの書き方は `it` に統一し、`describe` で囲む。
 - 通信は MSW（`src/test/setup.ts`）が受ける。部品は `renderWithQueryClient`（`src/test/render.tsx`）で描画する。
+- 音は jsdom で鳴らせないので、`src/test/setup.ts` で `shared/sound/sound` をモックにしている。鳴ったかは `vi.mocked(playSe)` で確かめる。
 - E2E はまだ `pnpm check`・CI に入れていない（ブラウザのインストールが要るため）。画面を変えた PR では手元で `pnpm e2e` を実行する。
 
 ### 5.6 品質ツール

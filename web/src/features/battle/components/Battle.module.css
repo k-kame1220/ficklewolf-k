@@ -1,4 +1,5 @@
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -373,4 +374,96 @@
   grid-column: 1 / -1;
   justify-self: center;
   width: 50%;
+}
+
+.fxLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fxDarken {
+  position: absolute;
+  inset: 0;
+  background: var(--battle-darken-color);
+}
+
+.fxArrow {
+  position: absolute;
+  left: 50%;
+  width: var(--battle-arrow-size);
+  translate: -50% 0;
+}
+
+.fxArrowDown {
+  rotate: 180deg;
+}
+
+.fxOnEnemy {
+  top: 20%;
+}
+
+.fxOnPlayer {
+  bottom: 22%;
+}
+
+.fxSprite {
+  position: absolute;
+  left: 50%;
+  background-repeat: no-repeat;
+  background-size: calc(var(--fx-frames) * 100%) 100%;
+  translate: -50% 0;
+  animation-name: fx-sprite;
+  animation-timing-function: steps(var(--fx-frames), jump-none);
+  animation-fill-mode: forwards;
+}
+
+@keyframes fx-sprite {
+  from {
+    background-position-x: 0%;
+  }
+
+  to {
+    background-position-x: 100%;
+  }
+}
+
+.fxRewindClock {
+  --fx-frames: 6;
+
+  top: 15%;
+  width: var(--battle-cutin-size);
+  aspect-ratio: 1;
+  background-image: var(--image-fx-rewind-clock);
+}
+
+.fxSpecialEye {
+  --fx-frames: 40;
+
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background-color: var(--battle-darken-color);
+  background-image: var(--image-fx-special-eye);
+  box-shadow: 0 0 0 100vmax var(--battle-darken-color);
+}
+
+.fxNumbnessEnemy {
+  --fx-frames: 8;
+
+  top: 10%;
+  width: calc(var(--battle-enemy-size) * 0.4);
+  aspect-ratio: 150 / 512;
+  background-image: var(--image-fx-numbness-enemy);
+}
+
+.fxNumbnessSelf {
+  --fx-frames: 8;
+
+  bottom: 22%;
+  width: 70%;
+  aspect-ratio: 360 / 246;
+  background-image: var(--image-fx-numbness-self);
 }
