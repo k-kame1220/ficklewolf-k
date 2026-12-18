@@ -16,16 +16,19 @@
   font-weight: normal;
 }
 
+/* 名前の長さが違っても絵の枠が縦にそろうよう、枠を真ん中の列に置き、名前は左の列に右寄せする（旧作どおり） */
 .row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: center;
   gap: var(--space-6);
 }
 
 .name {
+  justify-self: end;
   margin: 0;
   font-size: var(--font-size-lg);
+  text-align: end;
 }
 
 .frame {

@@ -389,23 +389,79 @@
   background: var(--battle-darken-color);
 }
 
-.fxArrow {
+.fxEnemyArea {
   position: absolute;
+  top: 50%;
   left: 50%;
-  width: var(--battle-arrow-size);
-  translate: -50% 0;
+  width: var(--battle-enemy-size);
+  height: var(--battle-enemy-size);
+  pointer-events: none;
+  translate: -50% -50%;
 }
 
-.fxArrowDown {
+.fxBuffArrow {
+  position: absolute;
+  width: var(--battle-buff-arrow-size);
+  aspect-ratio: 1;
+  background-color: var(--fx-buff-color);
+  mask: var(--image-fx-buff-arrow) center / contain no-repeat;
+  opacity: 0;
+  animation-name: fx-buff-rise;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.fxBuffDown {
   rotate: 180deg;
+  animation-name: fx-buff-sink;
 }
 
-.fxOnEnemy {
-  top: 20%;
+.fxBuffAttack {
+  --fx-buff-color: var(--battle-buff-attack-color);
 }
 
-.fxOnPlayer {
-  bottom: 22%;
+.fxBuffDefence {
+  --fx-buff-color: var(--battle-buff-defence-color);
+}
+
+@keyframes fx-buff-rise {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  20%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--battle-buff-arrow-travel));
+  }
+}
+
+@keyframes fx-buff-sink {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  20%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 var(--battle-buff-arrow-travel);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fxBuffArrow {
+    --battle-buff-arrow-travel: 0px;
+  }
 }
 
 .fxSprite {

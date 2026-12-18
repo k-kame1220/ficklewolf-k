@@ -33,16 +33,19 @@ describe("effectOf", () => {
     expect(deathblow).toMatchObject({ effect: { kind: "shake", strength: "strong" }, se: "special" });
   });
 
-  it("バフは上向き、デバフは下向きの矢印", () => {
+  it("バフは上向き、デバフは下向きの矢印。自分へのものは画面全体、敵のものは敵の絵に出し、攻撃か防御かで色を分ける", () => {
     expect(
       effectOf({ type: "playerAction", command: "attackBuff", isParalyzed: false, damage: 0, playerHp: 1, enemyHp: 1 })
-    ).toMatchObject({ effect: { kind: "arrow", target: "player", direction: "up" }, se: "attack-buff" });
+    ).toMatchObject({
+      effect: { kind: "arrow", target: "player", direction: "up", stat: "attack" },
+      se: "attack-buff"
+    });
     expect(effectOf({ type: "enemyAction", action: "defenceBuff", damage: 0, playerHp: 1, enemyHp: 1 })).toMatchObject({
-      effect: { kind: "arrow", target: "enemy", direction: "up" }
+      effect: { kind: "arrow", target: "enemy", direction: "up", stat: "defence" }
     });
     expect(effectOf({ type: "enemyAction", action: "attackDebuff", damage: 0, playerHp: 1, enemyHp: 1 })).toMatchObject(
       {
-        effect: { kind: "arrow", target: "player", direction: "down" },
+        effect: { kind: "arrow", target: "player", direction: "down", stat: "attack" },
         se: "debuff"
       }
     );
