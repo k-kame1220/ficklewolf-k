@@ -52,6 +52,16 @@ const BattleEffects = () => {
         </div>
       );
     }
+    if (shown.kind === "sprite" && shown.sprite === "specialEye") {
+      return (
+        <div key={effect.id} className={styles.fxSpecialBackdrop}>
+          <div
+            className={[styles.fxSprite, styles.fxSpecialEye].join(" ")}
+            style={{ animationDuration: `${String(effect.plan.durationMs)}ms` }}
+          />
+        </div>
+      );
+    }
     if (shown.kind === "sprite") {
       return (
         <div
