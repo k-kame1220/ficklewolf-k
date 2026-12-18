@@ -47,7 +47,10 @@
   --battle-reveal-size: 44px;
   --battle-command-height: 56px;
   --battle-message-lines: 2;
-  --battle-arrow-size: min(28vw, 120px);
+  --battle-buff-arrow-size: min(9vw, 40px);
+  --battle-buff-arrow-travel: 56px;
+  --battle-buff-attack-color: #e3171b;
+  --battle-buff-defence-color: #1b2fe0;
   --battle-cutin-size: min(80vw, 360px);
   --battle-darken-color: #000;
   --logo-k-size: min(48vw, 220px);
@@ -63,6 +66,7 @@
   --image-noise: url("../assets/bundled/noise.webp");
   --image-pencil-fill: url("../assets/bundled/pencil-fill.webp");
   --image-title-background: url("../assets/bundled/title-background.webp");
+  --image-fx-buff-arrow: url("../assets/bundled/fx-buff-arrow.webp");
   --image-fx-rewind-clock: url("../assets/bundled/fx-rewind-clock.webp");
   --image-fx-special-eye: url("../assets/bundled/fx-special-eye.webp");
   --image-fx-numbness-enemy: url("../assets/bundled/fx-numbness-enemy.webp");

@@ -152,7 +152,8 @@ features/battle/
   - `useEventPlayer`: `effect.durationMs` だけ待ってから次のイベントへ進む。
   - `useBattleSound`: SE を鳴らす。BGM は敵の属性（陽・音・月）で切り替え、画面を出るときに止める。
   - `useShake`: 敵の絵（自分の攻撃）か画面全体（敵の攻撃）を Motion で揺らす。`prefers-reduced-motion` のときは揺らさない。
-  - `BattleEffects`: 矢印・暗転は Motion、カットイン（リターンの時計・必殺技の目・しびれ）は横に並んだ画像を CSS の `steps()` で送る。
+  - `BattleEffects`: 暗転は Motion、カットイン（リターンの時計・必殺技の目・しびれ）は横に並んだ画像を CSS の `steps()` で送る。
+  - `BattleBuffArrows`: バフ・デバフの小さな矢印をたくさん散らし、少しずつずらして昇らせる（デバフは下へ）。自分へのものは画面全体、敵のものは敵の絵の範囲だけ（旧作どおり）。攻撃は赤、防御は青で、灰色の矢印の画像を CSS の `mask` にして色を塗る。散らばり方は乱数ではなく演出の番号から作る（描画のたびに変わらないように）。
 
 ### 3.4 pages/ — 画面
 - ルートごとに 1 ファイル（`QuestListPage.tsx` など）。features の部品を並べ、画面遷移を行うだけ。

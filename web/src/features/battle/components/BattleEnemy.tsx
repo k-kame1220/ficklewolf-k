@@ -6,11 +6,12 @@ import { BATTLE_MESSAGES } from "../messages";
 import { useBattleStore } from "../store";
 
 import styles from "./Battle.module.css";
+import BattleBuffArrows from "./BattleBuffArrows";
 import BattleReveal from "./BattleReveal";
 import BattleRewind from "./BattleRewind";
 import BattleSpecialTurns from "./BattleSpecialTurns";
 
-/** 敵の絵と、みえーるみえーるの残り回数（押すと全ターンの行動を出す）。リターン・必殺技を選ぶときは絵の上に重ねる */
+/** 敵の絵と、みえーるみえーるの残り回数（押すと全ターンの行動を出す）。リターン・必殺技を選ぶとき、敵のバフの矢印は絵の上に重ねる */
 const BattleEnemy = () => {
   const enemyName = useBattleStore(state => state.enemyName);
   const imageKey = useBattleStore(state => state.battle.enemy.imageKey);
@@ -18,6 +19,7 @@ const BattleEnemy = () => {
   const phase = useBattleStore(state => state.battle.phase);
   const uiPhase = useBattleStore(state => state.uiPhase);
   const tactic = useBattleStore(state => state.tactic);
+  const effect = useBattleStore(state => state.effect);
   const { reveal } = useBattleActions();
   const imageRef = useShake<HTMLImageElement>("enemy");
   const imageUrl = remoteAssetUrl(imageKey);
@@ -28,6 +30,23 @@ const BattleEnemy = () => {
     if (tactic.type === "reveal") return <BattleReveal turns={tactic.turns} />;
     if (tactic.type === "rewind") return <BattleRewind />;
     return <BattleSpecialTurns turns={tactic.turns} turn={tactic.turn} action={tactic.action} />;
+  })();
+
+  const arrows = (() => {
+    if (effect === null) return null;
+    const shown = effect.plan.effect;
+    if (shown.kind !== "arrow" || shown.target !== "enemy") return null;
+    return (
+      <div key={effect.id} className={styles.fxEnemyArea} aria-hidden="true">
+        <BattleBuffArrows
+          effectId={effect.id}
+          area="enemy"
+          direction={shown.direction}
+          stat={shown.stat}
+          durationMs={effect.plan.durationMs}
+        />
+      </div>
+    );
   })();
 
   return (
@@ -42,6 +61,7 @@ const BattleEnemy = () => {
         {revealRemaining}
       </button>
       {imageUrl !== null && <img ref={imageRef} className={styles.enemyImage} src={imageUrl} alt={enemyName} />}
+      {arrows}
       {panel}
     </section>
   );

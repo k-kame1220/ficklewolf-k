@@ -1,10 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
 
-import { BUNDLED_ASSETS } from "@/shared/assets/bundledAssets";
-
 import { useBattleStore } from "../store";
 
 import styles from "./Battle.module.css";
+import BattleBuffArrows from "./BattleBuffArrows";
 
 import type { BattleSprite } from "../effects";
 
@@ -13,10 +12,6 @@ const MS_PER_SECOND = 1000;
 const DARKEN_FULL_AT = 0.3;
 const DARKEN_FADE_AT = 0.7;
 const DARKEN_TIMES = [0, DARKEN_FULL_AT, DARKEN_FADE_AT, 1];
-/** 矢印が 1 区切りで動く道のり（px） */
-const ARROW_STEP_PX = 16;
-const ARROW_RISE = [ARROW_STEP_PX, 0, -ARROW_STEP_PX, -ARROW_STEP_PX - ARROW_STEP_PX];
-const ARROW_SINK = ARROW_RISE.map(px => -px);
 
 const SPRITE_CLASSES = {
   rewindClock: styles.fxRewindClock,
@@ -25,7 +20,7 @@ const SPRITE_CLASSES = {
   numbnessSelf: styles.fxNumbnessSelf
 } as const satisfies Record<BattleSprite, string | undefined>;
 
-/** 画面の上に重ねる演出（暗転・バフとデバフの矢印・コマ送り）。演出の長さだけ出す */
+/** 画面の上に重ねる演出（暗転・自分へのバフとデバフの矢印・コマ送り）。演出の長さだけ出す。敵のバフの矢印は `BattleEnemy` が敵の絵に重ねる */
 const BattleEffects = () => {
   const effect = useBattleStore(state => state.effect);
 
@@ -44,21 +39,17 @@ const BattleEffects = () => {
         />
       );
     }
-    if (shown.kind === "arrow") {
+    if (shown.kind === "arrow" && shown.target === "player") {
       return (
-        <motion.img
-          key={effect.id}
-          className={[
-            styles.fxArrow,
-            shown.target === "enemy" ? styles.fxOnEnemy : styles.fxOnPlayer,
-            shown.direction === "down" ? styles.fxArrowDown : ""
-          ].join(" ")}
-          src={BUNDLED_ASSETS.fxBuffArrow}
-          alt=""
-          initial={{ opacity: 0, y: 0 }}
-          animate={{ opacity: [0, 1, 1, 0], y: shown.direction === "up" ? ARROW_RISE : ARROW_SINK }}
-          transition={{ duration: seconds }}
-        />
+        <div key={effect.id} className={styles.fxLayer}>
+          <BattleBuffArrows
+            effectId={effect.id}
+            area="player"
+            direction={shown.direction}
+            stat={shown.stat}
+            durationMs={effect.plan.durationMs}
+          />
+        </div>
       );
     }
     if (shown.kind === "sprite") {
