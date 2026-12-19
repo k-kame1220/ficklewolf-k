@@ -338,9 +338,15 @@
   font-size: var(--font-size-sm);
 }
 
+/* 旧作どおり、敵の絵の上に横長の鉛筆の板を置く（右上のみえーるみえーるの残り回数は隠さない） */
 .rewindPanel {
   position: absolute;
-  inset: var(--space-2) calc(var(--battle-reveal-size) + var(--space-4)) var(--space-2) var(--space-4);
+  top: 50%;
+  right: calc(var(--battle-reveal-size) + var(--space-4));
+  left: var(--space-4);
+  max-height: calc(100% - var(--space-2) - var(--space-2));
+  aspect-ratio: var(--battle-rewind-panel-ratio);
+  translate: 0 -50%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -485,13 +491,22 @@
   }
 }
 
+/* 旧作どおり、時計は画面の横幅より大きく、敵の絵と自分の欄にかかる高さに出す */
 .fxRewindClock {
   --fx-frames: 6;
 
-  top: 15%;
-  width: var(--battle-cutin-size);
+  top: var(--battle-rewind-clock-center);
+  width: var(--battle-rewind-clock-size);
   aspect-ratio: 1;
+  translate: -50% -50%;
   background-image: var(--image-fx-rewind-clock);
+}
+
+/* 旧作どおり、目のカットインは横幅いっぱいの正方形で真ん中に出し、上下は砂嵐で埋める（絵のふちは砂嵐になじませる） */
+.fxSpecialBackdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-night) var(--image-noise) center / cover;
 }
 
 .fxSpecialEye {
@@ -501,9 +516,8 @@
   width: 100%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  background-color: var(--battle-darken-color);
   background-image: var(--image-fx-special-eye);
-  box-shadow: 0 0 0 100vmax var(--battle-darken-color);
+  mask-image: radial-gradient(closest-side, var(--battle-mask-opaque) 55%, transparent);
 }
 
 .fxNumbnessEnemy {

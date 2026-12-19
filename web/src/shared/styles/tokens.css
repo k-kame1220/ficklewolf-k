@@ -51,8 +51,11 @@
   --battle-buff-arrow-travel: 56px;
   --battle-buff-attack-color: #e3171b;
   --battle-buff-defence-color: #1b2fe0;
-  --battle-cutin-size: min(80vw, 360px);
+  --battle-rewind-clock-size: 135%;
+  --battle-rewind-clock-center: 46%;
+  --battle-rewind-panel-ratio: 16 / 10;
   --battle-darken-color: #000;
+  --battle-mask-opaque: #000;
   --logo-k-size: min(48vw, 220px);
   --duration-fast: 150ms;
   --duration-normal: 300ms;
