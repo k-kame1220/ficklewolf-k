@@ -12,6 +12,8 @@ data class Quest(
     val rewards: QuestReward,
 ) {
     val firstStage: QuestStage get() = stages.first()
+
+    fun levelsUpOn(clear: QuestClear): Boolean = kind == QuestKind.Main && clear.isFirstClear
 }
 
 sealed interface QuestKind {

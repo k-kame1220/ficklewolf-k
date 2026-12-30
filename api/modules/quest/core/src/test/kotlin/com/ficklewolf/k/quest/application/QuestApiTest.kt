@@ -1,6 +1,7 @@
 package com.ficklewolf.k.quest.application
 
 import com.ficklewolf.k.quest.domain.AvailableQuest
+import com.ficklewolf.k.quest.domain.GrantedReward
 import com.ficklewolf.k.quest.domain.QuestClear
 import com.ficklewolf.k.shared.kernel.PlayerId
 import com.ficklewolf.k.shared.kernel.QuestId
@@ -19,9 +20,21 @@ class QuestApiTest {
             override fun clearQuest(
                 playerId: PlayerId,
                 questId: QuestId,
-            ): QuestClear {
+            ): ClearQuestResult {
                 cleared += playerId to questId
-                return QuestClear.first(playerId, questId, Instant.EPOCH)
+                return ClearQuestResult(
+                    clear = QuestClear.first(playerId, questId, Instant.EPOCH),
+                    reward =
+                        GrantedReward(
+                            level = 1,
+                            isLevelUp = false,
+                            fudaGained = 0,
+                            recruitedCharacterId = null,
+                            duplicate = null,
+                            drop = null,
+                            dropCount = 0,
+                        ),
+                )
             }
         }
 

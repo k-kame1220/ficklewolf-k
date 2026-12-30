@@ -2,7 +2,6 @@ package com.ficklewolf.k.auth.application
 
 import com.ficklewolf.k.auth.domain.AuthToken
 import com.ficklewolf.k.auth.domain.TokenHash
-import com.ficklewolf.k.character.api.AcquireCharacterResult
 import com.ficklewolf.k.character.api.CharacterApi
 import com.ficklewolf.k.item.api.ItemApi
 import com.ficklewolf.k.player.api.CreatePlayerResult
@@ -55,11 +54,7 @@ internal class DefaultAuthService(
                 }
 
                 is CreatePlayerResult.Created -> {
-                    val acquired = characterApi.acquire(created.player.id, created.player.selectedCharacterId)
-                    if (acquired is AcquireCharacterResult.CharacterNotFound) {
-                        error("starter character not found: ${created.player.selectedCharacterId.value}")
-                    }
-
+                    characterApi.acquire(created.player.id, created.player.selectedCharacterId)
                     itemApi.acquireStarter(created.player.id)
 
                     val rawToken = tokenGenerator.generate()

@@ -4,7 +4,6 @@ import com.ficklewolf.k.auth.domain.AuthToken
 import com.ficklewolf.k.auth.domain.TokenHash
 import com.ficklewolf.k.character.api.AcquireCharacterResult
 import com.ficklewolf.k.character.api.CharacterApi
-import com.ficklewolf.k.character.api.CharacterSummary
 import com.ficklewolf.k.item.api.ConsumeResult
 import com.ficklewolf.k.item.api.ItemApi
 import com.ficklewolf.k.player.api.CreatePlayerResult
@@ -29,8 +28,6 @@ import kotlin.test.assertTrue
 
 class AuthServiceTest {
     private val guest = PlayerSummary(PlayerId(UUID.randomUUID()), "ゲスト", 1, 0, CharacterId("zero"))
-    private val acquired =
-        CharacterSummary(CharacterId("zero"), "ZERO", Attribute.MOON, "キャラクター説明", CharacterSummary.Assets("", "", ""))
 
     private val playerApi =
         object : PlayerApi {
@@ -55,7 +52,7 @@ class AuthServiceTest {
                 characterId: CharacterId,
             ): AcquireCharacterResult {
                 acquiredCharacters += playerId to characterId
-                return AcquireCharacterResult.Acquired(acquired)
+                return AcquireCharacterResult.Recruited
             }
 
             override fun owns(
@@ -155,7 +152,7 @@ class AuthServiceTest {
                 override fun acquire(
                     playerId: PlayerId,
                     characterId: CharacterId,
-                ): AcquireCharacterResult = AcquireCharacterResult.CharacterNotFound
+                ): AcquireCharacterResult = error("character not found: ${characterId.value}")
 
                 override fun owns(
                     playerId: PlayerId,

@@ -1,6 +1,7 @@
 package com.ficklewolf.k.character.application
 
 import com.ficklewolf.k.character.domain.Character
+import com.ficklewolf.k.character.domain.CharacterAcquisition
 import com.ficklewolf.k.character.domain.CharacterAssets
 import com.ficklewolf.k.character.domain.CharacterConfig
 import com.ficklewolf.k.character.domain.CharacterInventory
@@ -10,12 +11,14 @@ import com.ficklewolf.k.shared.kernel.Attribute
 import com.ficklewolf.k.shared.kernel.CharacterId
 import com.ficklewolf.k.shared.kernel.ItemId
 import com.ficklewolf.k.shared.kernel.PlayerId
+import com.ficklewolf.k.shared.kernel.Stat
 import com.ficklewolf.k.shared.kernel.Stats
 import com.ficklewolf.k.shared.kernel.TransactionRunner
 import com.ficklewolf.k.shared.kernel.WeatherId
 import com.ficklewolf.k.weather.api.TodayWeatherSummary
 import com.ficklewolf.k.weather.api.WeatherApi
 import java.util.UUID
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -108,6 +111,14 @@ class CharacterServiceTest {
             override fun <T> run(block: () -> T): T = block()
         }
 
+    /** 被りで上がるステータスは、いつも候補の先頭（HP → 攻撃 → 防御の順） */
+    private val random =
+        object : Random() {
+            override fun nextBits(bitCount: Int): Int = error("使わない")
+
+            override fun nextInt(until: Int): Int = 0
+        }
+
     private val service =
         characterService(
             itemApi,
@@ -116,6 +127,7 @@ class CharacterServiceTest {
             characterInventoryRepository,
             characterConfigRepository,
             transaction,
+            random,
         )
 
     private val player = PlayerId(UUID.randomUUID())
@@ -123,7 +135,7 @@ class CharacterServiceTest {
 
     @Test
     fun `新しいプレイヤーがキャラを手に入れると、持っているキャラになる`() {
-        assertEquals(zero, service.acquireCharacter(player, zero.id))
+        assertIs<CharacterAcquisition.Recruited>(service.acquireCharacter(player, zero.id))
 
         assertTrue(service.ownsCharacter(player, zero.id))
         assertEquals(listOf(zero.id), service.listOwnedCharacters(player).map { it.id })
@@ -135,9 +147,8 @@ class CharacterServiceTest {
     }
 
     @Test
-    fun `マスタにないキャラは手に入らず、何も保存しない`() {
-        assertNull(service.acquireCharacter(player, CharacterId("nope")))
-
+    fun `マスタにないキャラは例外で、何も保存しない（データの誤り）`() {
+        assertFailsWith<IllegalStateException> { service.acquireCharacter(player, CharacterId("nope")) }
         assertTrue(inventories.isEmpty())
     }
 
@@ -147,6 +158,34 @@ class CharacterServiceTest {
         service.acquireCharacter(player, a.id)
 
         assertEquals(listOf(a.id), service.listOwnedCharacters(player).map { it.id })
+    }
+
+    @Test
+    fun `被りなら、上がったステータスを返し、上がったあとのキャラを保存する`() {
+        service.acquireCharacter(player, a.id)
+
+        val result = service.acquireCharacter(player, a.id)
+
+        assertEquals(Stat.HP, assertIs<CharacterAcquisition.Duplicated>(result).stat)
+        assertEquals(
+            Stats(14, 0, 0),
+            service
+                .listOwnedCharacters(player)
+                .single()
+                .stats.duplicate,
+        )
+    }
+
+    @Test
+    fun `全部のステータスが上限なら、被っても何も変わらない`() {
+        repeat(1 + 5 + 5 + 5) { service.acquireCharacter(player, a.id) }
+        val before = service.listOwnedCharacters(player).single()
+
+        val result = service.acquireCharacter(player, a.id)
+
+        assertEquals(Stats(70, 40, 10), before.stats.duplicate)
+        assertNull(assertIs<CharacterAcquisition.Duplicated>(result).stat)
+        assertEquals(before, service.listOwnedCharacters(player).single())
     }
 
     @Test

@@ -6,4 +6,6 @@ data class QuestConfig(
     val weatherItemDropMin: Int,
     val weatherItemDropMax: Int,
     val fudaPerEvenLevel: Int,
-)
+) {
+    fun fudaForLevel(level: Int): Int = if (level % 2 == 0) fudaPerEvenLevel else 0
+}

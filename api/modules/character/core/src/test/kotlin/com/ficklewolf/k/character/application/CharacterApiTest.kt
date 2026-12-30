@@ -1,13 +1,15 @@
 package com.ficklewolf.k.character.application
 
 import com.ficklewolf.k.character.api.AcquireCharacterResult
-import com.ficklewolf.k.character.api.CharacterSummary
 import com.ficklewolf.k.character.domain.Character
+import com.ficklewolf.k.character.domain.CharacterAcquisition
 import com.ficklewolf.k.character.domain.CharacterAssets
+import com.ficklewolf.k.character.domain.CharacterInventory
 import com.ficklewolf.k.character.domain.OwnedCharacter
 import com.ficklewolf.k.shared.kernel.Attribute
 import com.ficklewolf.k.shared.kernel.CharacterId
 import com.ficklewolf.k.shared.kernel.PlayerId
+import com.ficklewolf.k.shared.kernel.Stat
 import com.ficklewolf.k.shared.kernel.Stats
 import java.util.UUID
 import kotlin.test.Test
@@ -28,6 +30,9 @@ class CharacterApiTest {
             duplicateBonusMax = Stats.ZERO,
         )
 
+    /** 被りで上がるステータス（全部上限なら null） */
+    private var duplicatedStat: Stat? = Stat.ATTACK
+
     private val owned = mutableSetOf<Pair<PlayerId, CharacterId>>()
 
     private val characterService =
@@ -44,7 +49,14 @@ class CharacterApiTest {
             override fun acquireCharacter(
                 playerId: PlayerId,
                 characterId: CharacterId,
-            ): Character? = findCharacter(characterId)?.also { owned += playerId to it.id }
+            ): CharacterAcquisition {
+                val inventory = CharacterInventory.empty(playerId)
+                return if (owned.add(playerId to characterId)) {
+                    CharacterAcquisition.Recruited(inventory)
+                } else {
+                    CharacterAcquisition.Duplicated(inventory, duplicatedStat)
+                }
+            }
 
             override fun enhanceCharacter(
                 playerId: PlayerId,
@@ -60,29 +72,29 @@ class CharacterApiTest {
     private val player = PlayerId(UUID.randomUUID())
 
     @Test
-    fun `手に入れたキャラを外向けの形で返す`() {
-        val expected =
-            CharacterSummary(
-                id = CharacterId("zero"),
-                name = "ZERO",
-                attribute = Attribute.MOON,
-                description = "説明",
-                assets =
-                    CharacterSummary.Assets(
-                        "characters/zero/main",
-                        "characters/zero/icon",
-                        "characters/zero/home",
-                    ),
-            )
-
-        assertEquals(AcquireCharacterResult.Acquired(expected), api.acquire(player, CharacterId("zero")))
-        assertTrue(api.owns(player, CharacterId("zero")))
+    fun `初めて手に入れたら Recruited`() {
+        assertEquals(AcquireCharacterResult.Recruited, api.acquire(player, zero.id))
+        assertTrue(api.owns(player, zero.id))
     }
 
     @Test
-    fun `マスタにないキャラは CharacterNotFound`() {
-        assertEquals(AcquireCharacterResult.CharacterNotFound, api.acquire(player, CharacterId("nope")))
-        assertFalse(api.owns(player, CharacterId("nope")))
+    fun `被りなら、上がったステータスも返す`() {
+        api.acquire(player, zero.id)
+
+        assertEquals(AcquireCharacterResult.Duplicated(Stat.ATTACK), api.acquire(player, zero.id))
+    }
+
+    @Test
+    fun `全部上限の被りなら、上がったステータスは null`() {
+        duplicatedStat = null
+        api.acquire(player, zero.id)
+
+        assertEquals(AcquireCharacterResult.Duplicated(null), api.acquire(player, zero.id))
+    }
+
+    @Test
+    fun `手に入れていないキャラは持っていない`() {
+        assertFalse(api.owns(player, zero.id))
     }
 
     @Test

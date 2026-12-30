@@ -7,6 +7,7 @@ import com.ficklewolf.k.item.api.ItemApi
 import com.ficklewolf.k.player.api.CreatePlayerResult
 import com.ficklewolf.k.player.api.PlayerApi
 import com.ficklewolf.k.player.api.PlayerSummary
+import com.ficklewolf.k.quest.domain.GrantedReward
 import com.ficklewolf.k.quest.domain.Quest
 import com.ficklewolf.k.quest.domain.QuestClear
 import com.ficklewolf.k.quest.domain.QuestConfig
@@ -19,6 +20,7 @@ import com.ficklewolf.k.shared.kernel.EnemyAction
 import com.ficklewolf.k.shared.kernel.ItemId
 import com.ficklewolf.k.shared.kernel.PlayerId
 import com.ficklewolf.k.shared.kernel.QuestId
+import com.ficklewolf.k.shared.kernel.Stat
 import com.ficklewolf.k.shared.kernel.Stats
 import com.ficklewolf.k.shared.kernel.TransactionRunner
 import com.ficklewolf.k.shared.kernel.WeatherId
@@ -32,6 +34,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class QuestServiceTest {
@@ -63,7 +66,10 @@ class QuestServiceTest {
 
     private val recruited = mutableListOf<CharacterId>()
 
-    /** 仲間になったキャラを覚えておく（被りの扱いは character の仕事なので、ここでは見ない） */
+    /** 被りで上がるステータス（全部上限なら null） */
+    private var duplicatedStat: Stat? = Stat.DEFENCE
+
+    /** 渡されたキャラを覚えておく。1 回目は仲間、2 回目からは被り */
     private val characterApi =
         object : CharacterApi {
             override fun owns(
@@ -75,8 +81,13 @@ class QuestServiceTest {
                 playerId: PlayerId,
                 characterId: CharacterId,
             ): AcquireCharacterResult {
+                val isOwned = characterId in recruited
                 recruited += characterId
-                return AcquireCharacterResult.CharacterNotFound
+                return if (isOwned) {
+                    AcquireCharacterResult.Duplicated(duplicatedStat)
+                } else {
+                    AcquireCharacterResult.Recruited
+                }
             }
 
             override fun getStarterId(): CharacterId = error("使わない")
@@ -257,7 +268,7 @@ class QuestServiceTest {
 
     @Test
     fun `初めてのクリアは 1 回目で、そのときの時刻を初クリアの日時にする`() {
-        val cleared = service.clearQuest(player, QuestId("main-a"))
+        val cleared = service.clearQuest(player, QuestId("main-a")).clear
 
         assertEquals(1, cleared.count)
         assertEquals(Instant.parse("2026-11-01T00:00:00Z"), cleared.firstClearedAt)
@@ -268,7 +279,7 @@ class QuestServiceTest {
         service.clearQuest(player, QuestId("main-a"))
         now = Instant.parse("2026-11-02T00:00:00Z")
 
-        val cleared = service.clearQuest(player, QuestId("main-a"))
+        val cleared = service.clearQuest(player, QuestId("main-a")).clear
 
         assertEquals(2, cleared.count)
         assertEquals(Instant.parse("2026-11-01T00:00:00Z"), cleared.firstClearedAt)
@@ -372,6 +383,73 @@ class QuestServiceTest {
 
         assertTrue(recruited.isEmpty())
         assertTrue(dropped.isEmpty())
+    }
+
+    @Test
+    fun `仲間になった初クリアの報酬には、上がったあとの Lv・お札・キャラが入る`() {
+        val reward = service.clearQuest(player, QuestId("main-a")).reward
+
+        assertEquals(
+            GrantedReward(
+                level = 2,
+                isLevelUp = true,
+                fudaGained = 3,
+                recruitedCharacterId = CharacterId("a"),
+                duplicate = null,
+                drop = null,
+                dropCount = 0,
+            ),
+            reward,
+        )
+    }
+
+    @Test
+    fun `被りの報酬には、上がったステータスが入り、仲間になったキャラは入らない`() {
+        service.clearQuest(player, QuestId("main-a"))
+
+        val reward = service.clearQuest(player, QuestId("main-a")).reward
+
+        assertEquals(
+            GrantedReward(
+                level = 2,
+                isLevelUp = false,
+                fudaGained = 0,
+                recruitedCharacterId = null,
+                duplicate = GrantedReward.Duplicate(CharacterId("a"), Stat.DEFENCE),
+                drop = null,
+                dropCount = 0,
+            ),
+            reward,
+        )
+    }
+
+    @Test
+    fun `全部上限の被りなら、報酬の被りは null`() {
+        duplicatedStat = null
+        service.clearQuest(player, QuestId("main-a"))
+
+        val reward = service.clearQuest(player, QuestId("main-a")).reward
+
+        assertNull(reward.recruitedCharacterId)
+        assertNull(reward.duplicate)
+    }
+
+    @Test
+    fun `お天気クエストの報酬には、もらったアイテムと個数が入る`() {
+        val reward = service.clearQuest(player, QuestId("weather-cloudy")).reward
+
+        assertEquals(
+            GrantedReward(
+                level = 1,
+                isLevelUp = false,
+                fudaGained = 0,
+                recruitedCharacterId = null,
+                duplicate = null,
+                drop = ItemId("moon-attack"),
+                dropCount = 2,
+            ),
+            reward,
+        )
     }
 
     private fun quest(

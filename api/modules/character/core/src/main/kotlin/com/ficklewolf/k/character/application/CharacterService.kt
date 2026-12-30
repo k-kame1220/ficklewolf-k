@@ -1,6 +1,7 @@
 package com.ficklewolf.k.character.application
 
 import com.ficklewolf.k.character.domain.Character
+import com.ficklewolf.k.character.domain.CharacterAcquisition
 import com.ficklewolf.k.character.domain.CharacterInventory
 import com.ficklewolf.k.character.domain.OwnedCharacter
 import com.ficklewolf.k.item.api.ConsumeResult
@@ -10,6 +11,7 @@ import com.ficklewolf.k.shared.kernel.PlayerId
 import com.ficklewolf.k.shared.kernel.Stats
 import com.ficklewolf.k.shared.kernel.TransactionRunner
 import com.ficklewolf.k.weather.api.WeatherApi
+import kotlin.random.Random
 
 sealed interface EnhanceCharacterResult {
     data class Enhanced(
@@ -36,7 +38,7 @@ interface CharacterService {
     fun acquireCharacter(
         playerId: PlayerId,
         characterId: CharacterId,
-    ): Character?
+    ): CharacterAcquisition
 
     fun enhanceCharacter(
         playerId: PlayerId,
@@ -54,6 +56,7 @@ fun characterService(
     characterInventoryRepository: CharacterInventoryRepository,
     characterConfigRepository: CharacterConfigRepository,
     transaction: TransactionRunner,
+    random: Random,
 ): CharacterService =
     DefaultCharacterService(
         itemApi,
@@ -62,6 +65,7 @@ fun characterService(
         characterInventoryRepository,
         characterConfigRepository,
         transaction,
+        random,
     )
 
 internal class DefaultCharacterService(
@@ -71,6 +75,7 @@ internal class DefaultCharacterService(
     private val characterInventoryRepository: CharacterInventoryRepository,
     private val characterConfigRepository: CharacterConfigRepository,
     private val transaction: TransactionRunner,
+    private val random: Random,
 ) : CharacterService {
     override fun findCharacter(id: CharacterId): Character? = characterRepository.findById(id)
 
@@ -97,11 +102,13 @@ internal class DefaultCharacterService(
     override fun acquireCharacter(
         playerId: PlayerId,
         characterId: CharacterId,
-    ): Character? =
+    ): CharacterAcquisition =
         transaction.run {
-            val character = characterRepository.findById(characterId) ?: return@run null
-            characterInventoryRepository.save(findInventory(playerId).acquire(characterId))
-            character
+            val character =
+                characterRepository.findById(characterId) ?: error("character not found: ${characterId.value}")
+            findInventory(playerId)
+                .acquire(characterId, character.duplicateBonusMax, random)
+                .also { characterInventoryRepository.save(it.inventory) }
         }
 
     override fun enhanceCharacter(

@@ -4,6 +4,7 @@ import com.ficklewolf.k.shared.kernel.CharacterId
 import com.ficklewolf.k.shared.kernel.PlayerId
 import com.ficklewolf.k.shared.kernel.Stat
 import com.ficklewolf.k.shared.kernel.Stats
+import kotlin.random.Random
 
 data class CharacterInventory(
     val playerId: PlayerId,
@@ -14,12 +15,28 @@ data class CharacterInventory(
 
     fun owns(characterId: CharacterId): Boolean = characterId in investments
 
-    fun acquire(characterId: CharacterId): CharacterInventory =
-        if (owns(characterId)) {
-            this
-        } else {
-            copy(investments = investments + (characterId to CharacterInvestment.ZERO))
+    fun acquire(
+        characterId: CharacterId,
+        duplicateBonusMax: Stats,
+        random: Random,
+    ): CharacterAcquisition {
+        if (!owns(characterId)) {
+            return CharacterAcquisition
+                .Recruited(copy(investments = investments + (characterId to CharacterInvestment.ZERO)))
         }
+
+        val current = this[characterId]
+        val candidates = Stat.entries.filter { current.duplicates[it] < duplicateBonusMax[it] }
+        if (candidates.isEmpty()) return CharacterAcquisition.Duplicated(this, null)
+
+        val stat = candidates.random(random)
+        val duplicates = current.duplicates.plus(stat, 1)
+        return CharacterAcquisition
+            .Duplicated(
+                copy(investments = investments + (characterId to current.copy(duplicates = duplicates))),
+                stat,
+            )
+    }
 
     fun enhance(
         characterId: CharacterId,
