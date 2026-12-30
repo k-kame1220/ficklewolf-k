@@ -44,8 +44,7 @@ class QuestRewardTest {
         val drawn = weatherReward.draw(isFirstClear = false, config, random)
 
         assertEquals(0 to 4, random.intRange)
-        assertEquals(ItemId("moon-attack"), drawn.drop)
-        assertEquals(3, drawn.dropCount)
+        assertEquals(ItemDrop(ItemId("moon-attack"), 3), drawn.drop)
     }
 
     @Test
@@ -53,17 +52,15 @@ class QuestRewardTest {
         val drawn = weatherReward.draw(isFirstClear = false, config, FixedRandom(int = 0))
 
         assertNull(drawn.drop)
-        assertEquals(0, drawn.dropCount)
     }
 
     @Test
-    fun `落ちるアイテムがないクエストは、個数を引かずに 0 個`() {
+    fun `落ちるアイテムがないクエストは、個数を引かず、何も落ちない`() {
         val random = FixedRandom()
 
         val drawn = mainReward.draw(isFirstClear = true, config, random)
 
         assertNull(drawn.drop)
-        assertEquals(0, drawn.dropCount)
         assertNull(random.intRange)
     }
 

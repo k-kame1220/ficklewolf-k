@@ -1,7 +1,6 @@
 package com.ficklewolf.k.quest.domain
 
 import com.ficklewolf.k.shared.kernel.CharacterId
-import com.ficklewolf.k.shared.kernel.ItemId
 import com.ficklewolf.k.shared.kernel.Stat
 
 data class GrantedReward(
@@ -10,8 +9,7 @@ data class GrantedReward(
     val fudaGained: Int,
     val recruitedCharacterId: CharacterId?,
     val duplicate: Duplicate?,
-    val drop: ItemId?,
-    val dropCount: Int,
+    val drop: ItemDrop?,
 ) {
     data class Duplicate(
         val characterId: CharacterId,

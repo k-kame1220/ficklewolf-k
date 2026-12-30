@@ -8,6 +8,7 @@ import com.ficklewolf.k.player.api.CreatePlayerResult
 import com.ficklewolf.k.player.api.PlayerApi
 import com.ficklewolf.k.player.api.PlayerSummary
 import com.ficklewolf.k.quest.domain.GrantedReward
+import com.ficklewolf.k.quest.domain.ItemDrop
 import com.ficklewolf.k.quest.domain.Quest
 import com.ficklewolf.k.quest.domain.QuestClear
 import com.ficklewolf.k.quest.domain.QuestConfig
@@ -397,7 +398,6 @@ class QuestServiceTest {
                 recruitedCharacterId = CharacterId("a"),
                 duplicate = null,
                 drop = null,
-                dropCount = 0,
             ),
             reward,
         )
@@ -417,7 +417,6 @@ class QuestServiceTest {
                 recruitedCharacterId = null,
                 duplicate = GrantedReward.Duplicate(CharacterId("a"), Stat.DEFENCE),
                 drop = null,
-                dropCount = 0,
             ),
             reward,
         )
@@ -445,8 +444,7 @@ class QuestServiceTest {
                 fudaGained = 0,
                 recruitedCharacterId = null,
                 duplicate = null,
-                drop = ItemId("moon-attack"),
-                dropCount = 2,
+                drop = ItemDrop(ItemId("moon-attack"), 2),
             ),
             reward,
         )

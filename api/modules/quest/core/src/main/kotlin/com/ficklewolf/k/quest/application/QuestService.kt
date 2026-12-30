@@ -101,7 +101,7 @@ internal class DefaultQuestService(
 
             val drawn = quest.rewards.draw(clear.isFirstClear, config, random)
             val recruitReward = drawn.recruit?.let { grantRecruit(playerId, it) } ?: RecruitReward()
-            drawn.drop?.let { itemApi.acquire(playerId, it, drawn.dropCount) }
+            drawn.drop?.let { itemApi.acquire(playerId, it.itemId, it.count) }
 
             val reward =
                 GrantedReward(
@@ -111,7 +111,6 @@ internal class DefaultQuestService(
                     recruitedCharacterId = recruitReward.recruitedCharacterId,
                     duplicate = recruitReward.duplicate,
                     drop = drawn.drop,
-                    dropCount = drawn.dropCount,
                 )
 
             ClearQuestResult(clear, reward)

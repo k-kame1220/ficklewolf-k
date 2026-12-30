@@ -32,7 +32,6 @@ class QuestApiTest {
                             recruitedCharacterId = null,
                             duplicate = null,
                             drop = null,
-                            dropCount = 0,
                         ),
                 )
             }
