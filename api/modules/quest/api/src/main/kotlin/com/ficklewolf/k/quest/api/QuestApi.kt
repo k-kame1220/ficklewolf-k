@@ -7,5 +7,5 @@ interface QuestApi {
     fun clear(
         playerId: PlayerId,
         questId: QuestId,
-    )
+    ): ClearReward
 }

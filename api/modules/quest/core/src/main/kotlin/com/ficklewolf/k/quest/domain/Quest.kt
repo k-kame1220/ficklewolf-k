@@ -9,8 +9,11 @@ data class Quest(
     val order: Int,
     val kind: QuestKind,
     val stages: List<QuestStage>,
+    val rewards: QuestReward,
 ) {
     val firstStage: QuestStage get() = stages.first()
+
+    fun levelsUpOn(clear: QuestClear): Boolean = kind == QuestKind.Main && clear.isFirstClear
 }
 
 sealed interface QuestKind {

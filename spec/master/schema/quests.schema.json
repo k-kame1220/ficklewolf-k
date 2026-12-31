@@ -31,11 +31,11 @@
       },
       "rewards": {
         "type": "object",
-        "required": ["recruit", "dropItemId"],
+        "required": ["recruit", "drop"],
         "additionalProperties": false,
         "properties": {
           "recruit": { "oneOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "type": "null" }] },
-          "dropItemId": { "oneOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "type": "null" }] }
+          "drop": { "oneOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "type": "null" }] }
         }
       }
     }

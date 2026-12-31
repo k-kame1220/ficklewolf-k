@@ -14,6 +14,7 @@ import com.ficklewolf.k.weather.api.WeatherApi
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import tools.jackson.databind.json.JsonMapper
+import kotlin.random.Random
 import com.ficklewolf.k.character.application.characterApi as createCharacterApi
 import com.ficklewolf.k.character.application.characterService as createCharacterService
 
@@ -45,6 +46,7 @@ class CharacterConfiguration {
             characterInventoryRepository,
             characterConfigRepository,
             transactionRunner,
+            Random.Default,
         )
 
     @Bean

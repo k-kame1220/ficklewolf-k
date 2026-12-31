@@ -1,9 +1,11 @@
 package com.ficklewolf.k.character.api
 
-sealed interface AcquireCharacterResult {
-    data class Acquired(
-        val character: CharacterSummary,
-    ) : AcquireCharacterResult
+import com.ficklewolf.k.shared.kernel.Stat
 
-    data object CharacterNotFound : AcquireCharacterResult
+sealed interface AcquireCharacterResult {
+    data object Recruited : AcquireCharacterResult
+
+    data class Duplicated(
+        val stat: Stat?,
+    ) : AcquireCharacterResult
 }

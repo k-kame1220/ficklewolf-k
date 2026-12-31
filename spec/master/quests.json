@@ -39,7 +39,7 @@
     ],
     "rewards": {
       "recruit": "a",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -87,7 +87,7 @@
     ],
     "rewards": {
       "recruit": "b",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -128,7 +128,7 @@
     ],
     "rewards": {
       "recruit": "c",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -168,7 +168,7 @@
     ],
     "rewards": {
       "recruit": "d",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -210,7 +210,7 @@
     ],
     "rewards": {
       "recruit": "e",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -252,7 +252,7 @@
     ],
     "rewards": {
       "recruit": "f",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -298,7 +298,7 @@
     ],
     "rewards": {
       "recruit": "g",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -372,7 +372,7 @@
     ],
     "rewards": {
       "recruit": "i",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -424,7 +424,7 @@
     ],
     "rewards": {
       "recruit": "j",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -476,7 +476,7 @@
     ],
     "rewards": {
       "recruit": "l",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -529,7 +529,7 @@
     ],
     "rewards": {
       "recruit": "m",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -577,7 +577,7 @@
     ],
     "rewards": {
       "recruit": "n",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -625,7 +625,7 @@
     ],
     "rewards": {
       "recruit": "o",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -678,7 +678,7 @@
     ],
     "rewards": {
       "recruit": "r",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -726,7 +726,7 @@
     ],
     "rewards": {
       "recruit": "s",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -779,7 +779,7 @@
     ],
     "rewards": {
       "recruit": "t",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -825,7 +825,7 @@
     ],
     "rewards": {
       "recruit": "u",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -883,7 +883,7 @@
     ],
     "rewards": {
       "recruit": "v",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -929,7 +929,7 @@
     ],
     "rewards": {
       "recruit": "x",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -985,7 +985,7 @@
     ],
     "rewards": {
       "recruit": "y",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1054,7 +1054,7 @@
     ],
     "rewards": {
       "recruit": "z",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1103,7 +1103,7 @@
     ],
     "rewards": {
       "recruit": "dawn",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1156,7 +1156,7 @@
     ],
     "rewards": {
       "recruit": "moi",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1208,7 +1208,7 @@
     ],
     "rewards": {
       "recruit": "nomb",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1259,7 +1259,7 @@
     "bgmKey": "bgm/quests/event-w",
     "rewards": {
       "recruit": "w",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1314,7 +1314,7 @@
     "bgmKey": "bgm/quests/event-kappa",
     "rewards": {
       "recruit": "kappa",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1369,7 +1369,7 @@
     "bgmKey": "bgm/quests/event-dress",
     "rewards": {
       "recruit": "dress",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1424,7 +1424,7 @@
     "bgmKey": "bgm/quests/event-fever",
     "rewards": {
       "recruit": "fever",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1478,7 +1478,7 @@
     "bgmKey": "bgm/quests/event-per-o",
     "rewards": {
       "recruit": "per-o",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1530,7 +1530,7 @@
     "bgmKey": "bgm/quests/event-ronove",
     "rewards": {
       "recruit": "ronove",
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1574,7 +1574,7 @@
     "weatherId": "blue-sky",
     "rewards": {
       "recruit": null,
-      "dropItemId": "yang-hp"
+      "drop": "yang-hp"
     }
   },
   {
@@ -1618,7 +1618,7 @@
     "weatherId": "sunny",
     "rewards": {
       "recruit": null,
-      "dropItemId": "yang-attack"
+      "drop": "yang-attack"
     }
   },
   {
@@ -1662,7 +1662,7 @@
     "weatherId": "galleon",
     "rewards": {
       "recruit": null,
-      "dropItemId": "yang-defence"
+      "drop": "yang-defence"
     }
   },
   {
@@ -1706,7 +1706,7 @@
     "weatherId": "mexico",
     "rewards": {
       "recruit": null,
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1750,7 +1750,7 @@
     "weatherId": "snow",
     "rewards": {
       "recruit": null,
-      "dropItemId": "note-hp"
+      "drop": "note-hp"
     }
   },
   {
@@ -1794,7 +1794,7 @@
     "weatherId": "rain",
     "rewards": {
       "recruit": null,
-      "dropItemId": "note-attack"
+      "drop": "note-attack"
     }
   },
   {
@@ -1838,7 +1838,7 @@
     "weatherId": "dark",
     "rewards": {
       "recruit": null,
-      "dropItemId": "note-defence"
+      "drop": "note-defence"
     }
   },
   {
@@ -1882,7 +1882,7 @@
     "weatherId": "shukuchi",
     "rewards": {
       "recruit": null,
-      "dropItemId": null
+      "drop": null
     }
   },
   {
@@ -1926,7 +1926,7 @@
     "weatherId": "fog",
     "rewards": {
       "recruit": null,
-      "dropItemId": "moon-hp"
+      "drop": "moon-hp"
     }
   },
   {
@@ -1970,7 +1970,7 @@
     "weatherId": "cloudy",
     "rewards": {
       "recruit": null,
-      "dropItemId": "moon-attack"
+      "drop": "moon-attack"
     }
   },
   {
@@ -2014,7 +2014,7 @@
     "weatherId": "storm",
     "rewards": {
       "recruit": null,
-      "dropItemId": "moon-defence"
+      "drop": "moon-defence"
     }
   },
   {
@@ -2058,7 +2058,7 @@
     "weatherId": "thunder",
     "rewards": {
       "recruit": null,
-      "dropItemId": null
+      "drop": null
     }
   }
 ]

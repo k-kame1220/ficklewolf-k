@@ -2,8 +2,7 @@ package com.ficklewolf.k.character.application
 
 import com.ficklewolf.k.character.api.AcquireCharacterResult
 import com.ficklewolf.k.character.api.CharacterApi
-import com.ficklewolf.k.character.api.CharacterSummary
-import com.ficklewolf.k.character.domain.Character
+import com.ficklewolf.k.character.domain.CharacterAcquisition
 import com.ficklewolf.k.shared.kernel.CharacterId
 import com.ficklewolf.k.shared.kernel.PlayerId
 
@@ -20,15 +19,16 @@ internal class DefaultCharacterApi(
     override fun acquire(
         playerId: PlayerId,
         characterId: CharacterId,
-    ): AcquireCharacterResult {
-        val result =
-            characterService.acquireCharacter(playerId, characterId) ?: return AcquireCharacterResult.CharacterNotFound
+    ): AcquireCharacterResult =
+        when (val result = characterService.acquireCharacter(playerId, characterId)) {
+            is CharacterAcquisition.Recruited -> {
+                AcquireCharacterResult.Recruited
+            }
 
-        return AcquireCharacterResult.Acquired(result.toSummary())
-    }
+            is CharacterAcquisition.Duplicated -> {
+                AcquireCharacterResult.Duplicated(result.stat)
+            }
+        }
 
     override fun getStarterId(): CharacterId = characterService.getStarterCharacter().id
 }
-
-private fun Character.toSummary(): CharacterSummary =
-    CharacterSummary(id, name, attribute, description, CharacterSummary.Assets(assets.main, assets.icon, assets.home))
