@@ -17,18 +17,13 @@ import com.ficklewolf.k.weather.api.WeatherApi
 import java.time.Clock
 import kotlin.random.Random
 
-data class ClearQuestResult(
-    val clear: QuestClear,
-    val reward: GrantedReward,
-)
-
 interface QuestService {
     fun listAvailableQuests(playerId: PlayerId): List<AvailableQuest>
 
     fun clearQuest(
         playerId: PlayerId,
         questId: QuestId,
-    ): ClearQuestResult
+    ): GrantedReward
 }
 
 fun questService(
@@ -85,7 +80,7 @@ internal class DefaultQuestService(
     override fun clearQuest(
         playerId: PlayerId,
         questId: QuestId,
-    ): ClearQuestResult =
+    ): GrantedReward =
         transaction.run {
             val quest =
                 questRepository.listAll().find { it.id == questId } ?: error(
@@ -103,17 +98,14 @@ internal class DefaultQuestService(
             val recruitReward = drawn.recruit?.let { grantRecruit(playerId, it) } ?: RecruitReward()
             drawn.drop?.let { itemApi.acquire(playerId, it.itemId, it.count) }
 
-            val reward =
-                GrantedReward(
-                    level = levelReward.level,
-                    isLevelUp = levelReward.isLevelUp,
-                    fudaGained = levelReward.fudaGained,
-                    recruitedCharacterId = recruitReward.recruitedCharacterId,
-                    duplicate = recruitReward.duplicate,
-                    drop = drawn.drop,
-                )
-
-            ClearQuestResult(clear, reward)
+            GrantedReward(
+                level = levelReward.level,
+                isLevelUp = levelReward.isLevelUp,
+                fudaGained = levelReward.fudaGained,
+                recruitedCharacterId = recruitReward.recruitedCharacterId,
+                duplicate = recruitReward.duplicate,
+                drop = drawn.drop,
+            )
         }
 
     private fun grantRecruit(

@@ -269,8 +269,9 @@ class QuestServiceTest {
 
     @Test
     fun `初めてのクリアは 1 回目で、そのときの時刻を初クリアの日時にする`() {
-        val cleared = service.clearQuest(player, QuestId("main-a")).clear
+        service.clearQuest(player, QuestId("main-a"))
 
+        val cleared = questClearRepository.listByPlayerId(player).single()
         assertEquals(1, cleared.count)
         assertEquals(Instant.parse("2026-11-01T00:00:00Z"), cleared.firstClearedAt)
     }
@@ -280,11 +281,11 @@ class QuestServiceTest {
         service.clearQuest(player, QuestId("main-a"))
         now = Instant.parse("2026-11-02T00:00:00Z")
 
-        val cleared = service.clearQuest(player, QuestId("main-a")).clear
+        service.clearQuest(player, QuestId("main-a"))
 
+        val cleared = questClearRepository.listByPlayerId(player).single()
         assertEquals(2, cleared.count)
         assertEquals(Instant.parse("2026-11-01T00:00:00Z"), cleared.firstClearedAt)
-        assertEquals(listOf(2), questClearRepository.listByPlayerId(player).map { it.count })
     }
 
     @Test
@@ -388,7 +389,7 @@ class QuestServiceTest {
 
     @Test
     fun `仲間になった初クリアの報酬には、上がったあとの Lv・お札・キャラが入る`() {
-        val reward = service.clearQuest(player, QuestId("main-a")).reward
+        val reward = service.clearQuest(player, QuestId("main-a"))
 
         assertEquals(
             GrantedReward(
@@ -407,7 +408,7 @@ class QuestServiceTest {
     fun `被りの報酬には、上がったステータスが入り、仲間になったキャラは入らない`() {
         service.clearQuest(player, QuestId("main-a"))
 
-        val reward = service.clearQuest(player, QuestId("main-a")).reward
+        val reward = service.clearQuest(player, QuestId("main-a"))
 
         assertEquals(
             GrantedReward(
@@ -427,7 +428,7 @@ class QuestServiceTest {
         duplicatedStat = null
         service.clearQuest(player, QuestId("main-a"))
 
-        val reward = service.clearQuest(player, QuestId("main-a")).reward
+        val reward = service.clearQuest(player, QuestId("main-a"))
 
         assertNull(reward.recruitedCharacterId)
         assertNull(reward.duplicate)
@@ -435,7 +436,7 @@ class QuestServiceTest {
 
     @Test
     fun `お天気クエストの報酬には、もらったアイテムと個数が入る`() {
-        val reward = service.clearQuest(player, QuestId("weather-cloudy")).reward
+        val reward = service.clearQuest(player, QuestId("weather-cloudy"))
 
         assertEquals(
             GrantedReward(
